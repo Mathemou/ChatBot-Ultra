@@ -77,7 +77,7 @@ function processarRespostaEnquete(number: string, message: string, wamid: string
 async function processarImagem(number: string, image: any, wamid: string) {
   try {
     const mediaId = image.id;
-    const token = "EAAM5NV98bJ0BOzMemiHp8r0pfJQxqxd7A34RyZBUIW41GmFtuBkKCn1UHqJNp6LCOHoeKO6BsMHAkOetSfknvC8KI6RoXzZC78w9Cr7ELoKq77UV0iT7jUjkSYpEJNFBFVGmPT8IxP6g0LsVuq7xO46ZBQFIY2W4ddA7bJADdPiPzRMv1E5NuZCWsf0ZB3DEQdxZAaAjahUaA2GDBPLRPsSbUOV7UZD"; // Certifique-se de que a variável de ambiente está configurada
+    const token = "EAAM5NV98bJ0BOyQ7ZAtAsxGcdAIx51YievhWZBBSo5GENtnKrgfUHUfJ1ZBLVS7G1zZCmUZBb655MRvZAaxAcMAkNeWEDTL3PrDvFPVBcCcwfoMJJRBh5qzdb8GAMx3zLDHvmuAlkmkeNsxtE5KTxGOSd3PX9hqM02gNjSPMxbxSQI1NhZBpQxk8BzufwZCdaT8ZCO3tB2EC9rd9yozBZAQZCHifHS6Ev7U"; // Certifique-se de que a variável de ambiente está configurada
 
     // Obter URL da mídia
     const mediaResponse = await axios.get(`https://graph.facebook.com/v14.0/${mediaId}`, {
@@ -161,19 +161,15 @@ const chatBot = async (number: string, name: string, input: string, wamid: strin
       const answer = await compute(manager, input);
       console.log("Intenção detectada:", answer.intent);
       if (enqueteProgresso[number]) {
-        console.log("Usuário está em progresso de enquete.");
-
-          processarRespostaEnquete(number, input, wamid);
+        console.log(`Usuário está em progresso de enquete. Na pergunta "${number}"`);
+        processarRespostaEnquete(number, input, wamid);
       } else if (answer.intent === "usuario.enquete") {
         console.log("Usuário quer iniciar uma enquete. Enviando opções...");
-
-          iniciarEnquete(number, wamid);
+        iniciarEnquete(number, wamid);
       } else if (answer.intent === "saudacoes.ola") {
         console.log("Intenção de saudação detectada.");
-          sendMessage(number, `${answer.answer}`, wamid);
-          setTimeout(() => {sendInteractiveButtons(number, wamid);
-          },1500)
-        
+        sendMessage(number, `${answer.answer}`, wamid);
+        setTimeout(() => {sendInteractiveButtons(number, wamid);},1500)
       } 
        if (interactive?.list_reply?.id === "form1" ) {
         sendMessage(number, "Você escolheu iniciar a Enquete 1.", wamid);

@@ -3,7 +3,7 @@ import fs from 'fs';
 const axiosConfig = {
     headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer EAAM5NV98bJ0BOzMemiHp8r0pfJQxqxd7A34RyZBUIW41GmFtuBkKCn1UHqJNp6LCOHoeKO6BsMHAkOetSfknvC8KI6RoXzZC78w9Cr7ELoKq77UV0iT7jUjkSYpEJNFBFVGmPT8IxP6g0LsVuq7xO46ZBQFIY2W4ddA7bJADdPiPzRMv1E5NuZCWsf0ZB3DEQdxZAaAjahUaA2GDBPLRPsSbUOV7UZD`
+        'Authorization': `Bearer EAAM5NV98bJ0BOyQ7ZAtAsxGcdAIx51YievhWZBBSo5GENtnKrgfUHUfJ1ZBLVS7G1zZCmUZBb655MRvZAaxAcMAkNeWEDTL3PrDvFPVBcCcwfoMJJRBh5qzdb8GAMx3zLDHvmuAlkmkeNsxtE5KTxGOSd3PX9hqM02gNjSPMxbxSQI1NhZBpQxk8BzufwZCdaT8ZCO3tB2EC9rd9yozBZAQZCHifHS6Ev7U`
     }
 }
  /**
@@ -55,7 +55,7 @@ async function sendListMessage(destination: string, options: any) {
     try {
         const response = await axios.post(`https://graph.facebook.com/v14.0/${process.env.WAID}/messages`, data, {
             headers: {
-                Authorization: `Bearer EAAM5NV98bJ0BOzMemiHp8r0pfJQxqxd7A34RyZBUIW41GmFtuBkKCn1UHqJNp6LCOHoeKO6BsMHAkOetSfknvC8KI6RoXzZC78w9Cr7ELoKq77UV0iT7jUjkSYpEJNFBFVGmPT8IxP6g0LsVuq7xO46ZBQFIY2W4ddA7bJADdPiPzRMv1E5NuZCWsf0ZB3DEQdxZAaAjahUaA2GDBPLRPsSbUOV7UZD`,
+                Authorization: `Bearer EAAM5NV98bJ0BOyQ7ZAtAsxGcdAIx51YievhWZBBSo5GENtnKrgfUHUfJ1ZBLVS7G1zZCmUZBb655MRvZAaxAcMAkNeWEDTL3PrDvFPVBcCcwfoMJJRBh5qzdb8GAMx3zLDHvmuAlkmkeNsxtE5KTxGOSd3PX9hqM02gNjSPMxbxSQI1NhZBpQxk8BzufwZCdaT8ZCO3tB2EC9rd9yozBZAQZCHifHS6Ev7U`,
                 "Content-Type": "application/json"
             }
         });
@@ -112,7 +112,7 @@ const sendInteractiveButtons = (number:string, wmaid:string) => {
     }, {
         headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer EAAM5NV98bJ0BOzMemiHp8r0pfJQxqxd7A34RyZBUIW41GmFtuBkKCn1UHqJNp6LCOHoeKO6BsMHAkOetSfknvC8KI6RoXzZC78w9Cr7ELoKq77UV0iT7jUjkSYpEJNFBFVGmPT8IxP6g0LsVuq7xO46ZBQFIY2W4ddA7bJADdPiPzRMv1E5NuZCWsf0ZB3DEQdxZAaAjahUaA2GDBPLRPsSbUOV7UZD`
+            Authorization: `Bearer EAAM5NV98bJ0BOyQ7ZAtAsxGcdAIx51YievhWZBBSo5GENtnKrgfUHUfJ1ZBLVS7G1zZCmUZBb655MRvZAaxAcMAkNeWEDTL3PrDvFPVBcCcwfoMJJRBh5qzdb8GAMx3zLDHvmuAlkmkeNsxtE5KTxGOSd3PX9hqM02gNjSPMxbxSQI1NhZBpQxk8BzufwZCdaT8ZCO3tB2EC9rd9yozBZAQZCHifHS6Ev7U`
         }
     }).catch(err => console.error('Error sending interactive buttons:', err));
 };
