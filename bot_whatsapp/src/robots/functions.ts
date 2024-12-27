@@ -1,9 +1,10 @@
+require('dotenv').config();
 import axios from 'axios'
 import fs from 'fs';
 const axiosConfig = {
     headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer EAAM5NV98bJ0BOyQ7ZAtAsxGcdAIx51YievhWZBBSo5GENtnKrgfUHUfJ1ZBLVS7G1zZCmUZBb655MRvZAaxAcMAkNeWEDTL3PrDvFPVBcCcwfoMJJRBh5qzdb8GAMx3zLDHvmuAlkmkeNsxtE5KTxGOSd3PX9hqM02gNjSPMxbxSQI1NhZBpQxk8BzufwZCdaT8ZCO3tB2EC9rd9yozBZAQZCHifHS6Ev7U`
+        'Authorization': `Bearer ${process.env.WA_TOKEN}`
     }
 }
  /**
@@ -55,7 +56,7 @@ async function sendListMessage(destination: string, options: any) {
     try {
         const response = await axios.post(`https://graph.facebook.com/v14.0/${process.env.WAID}/messages`, data, {
             headers: {
-                Authorization: `Bearer EAAM5NV98bJ0BOyQ7ZAtAsxGcdAIx51YievhWZBBSo5GENtnKrgfUHUfJ1ZBLVS7G1zZCmUZBb655MRvZAaxAcMAkNeWEDTL3PrDvFPVBcCcwfoMJJRBh5qzdb8GAMx3zLDHvmuAlkmkeNsxtE5KTxGOSd3PX9hqM02gNjSPMxbxSQI1NhZBpQxk8BzufwZCdaT8ZCO3tB2EC9rd9yozBZAQZCHifHS6Ev7U`,
+                Authorization: `Bearer ${process.env.WA_TOKEN}`,
                 "Content-Type": "application/json"
             }
         });
@@ -88,21 +89,21 @@ const sendInteractiveButtons = (number:string, wmaid:string) => {
                     {
                         type: 'reply',
                         reply: {
-                            id: 'form1',
+                            id: 'cadastro',
                             title: 'Cadastrar'
                         }
                     },
                     {
                         type: 'reply',
                         reply: {
-                            id: 'form2',
+                            id: 'formulario',
                             title: 'Responder formulário'
                         }
                     },
                     {
                         type: 'reply',
                         reply: {
-                            id: 'exit',
+                            id: 'sair',
                             title: 'Sair'
                         }
                     }
@@ -112,7 +113,7 @@ const sendInteractiveButtons = (number:string, wmaid:string) => {
     }, {
         headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer EAAM5NV98bJ0BOyQ7ZAtAsxGcdAIx51YievhWZBBSo5GENtnKrgfUHUfJ1ZBLVS7G1zZCmUZBb655MRvZAaxAcMAkNeWEDTL3PrDvFPVBcCcwfoMJJRBh5qzdb8GAMx3zLDHvmuAlkmkeNsxtE5KTxGOSd3PX9hqM02gNjSPMxbxSQI1NhZBpQxk8BzufwZCdaT8ZCO3tB2EC9rd9yozBZAQZCHifHS6Ev7U`
+            Authorization: `Bearer ${process.env.WA_TOKEN}`
         }
     }).catch(err => console.error('Error sending interactive buttons:', err));
 };

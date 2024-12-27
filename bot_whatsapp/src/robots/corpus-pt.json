@@ -1,8 +1,4 @@
-
-
 {
-  
-
     "name": "Simply-Chatbot",
     "locale": "pt-PT",
     "data": [
@@ -15,7 +11,7 @@
                 "nop",
                 "yeap",
                 "Deixa estar",
-                "esta bem", 
+                "esta bem",
                 "okok",
                 "ta nice"
             ],
@@ -76,49 +72,6 @@
             ]
         },
         {
-            "intent": "calao",
-            "utterances": [
-                "Kmk",
-                "Bro",
-                "Sup bro",
-                "Mano",
-                "Puto"
-            ],
-            "answers": [
-                "Na boa bro?",
-                "Qual é bro?"
-            ]
-        },
-        {
-            "intent": "calao.pergunta",
-            "utterances": [
-                "Na boa?",
-                "Tranquilo bro?",
-                "Qual é aí?",
-                "Estas nice?"
-            ],
-            "answers": [
-                "Yeah e aí?",
-                "Tranquilo e aí?",
-                "Suave. E tu?"
-            ]
-        },
-        {
-            "intent": "calaoresposta",
-            "utterances": [
-                "Yeah e ai",
-                "Nice e aí",
-                "Tranquilo bro e tu?",
-                "Yha e aí?",
-                "Suave e aí?"
-            ],
-            "answers": [
-                "Aqui também bro.",
-                "Estou tranquilo",
-                "Suave"
-            ]
-        },
-        {
             "intent": "saudacoes.ola",
             "utterances": [
                 "olá",
@@ -131,7 +84,30 @@
                 "Ai",
                 "Inteligência artificial",
                 "Yo",
-                "Sup bro"
+                "Sup bro",
+                "Fala, cachorro",
+                "Oi, tudo bem?",
+                "Oi, como você tá?",
+                "E aí, beleza?",
+                "Salve!",
+                "Alô",
+                "Fala aí",
+                "Oi bot",
+                "Oi assistente",
+                "Como vai?",
+                "Bom dia",
+                "Boa tarde",
+                "Boa noite",
+                "Opa",
+                "Oii",
+                "Oiie",
+                "Olà",
+                "Ola",
+                "Tô aqui",
+                "Tô de volta",
+                "Oi gente",
+                "Hello",
+                "Hi"
             ],
             "answers": [
                 "Olá! Seja bem vindo ao Chat da Hti",
@@ -142,29 +118,45 @@
                 "Olá somos da Hti , como posso ajudar?? "
             ]
         },
-
         {
-            "intent": "usuario.enquete",
+            "intent": "usuario.duvida",
             "utterances": [
                 "O que você pode fazer?",
+                "O que você faz?",
+                "o que você faz?",
+                "o q vc faz?",
                 "Quais são minhas opções?",
                 "Me mostre o que eu posso fazer",
                 "O que está disponível?",
                 "Eu preciso de opções",
                 "O que você oferece?",
-                "Quero responder o questionário"
+                "Quero responder o questionário",
+                "quero responder as perguntas do questionario",
+                "como começo o questinario?",
+                "preciso axessar o questionario",
+                "me ajuda a responder o questionario",
+                "onde encontro o questionário?",
+                "poço continuar de onde parei?",
+                "como mando minhas respostas?",
+                "tenho uma dúvida sobre uma pergunta",
+                "quero começar",
+                "vamos lá!",
+                "bora pro questionário",
+                "tô pronto pra responder",
+                "vamos fazer o questionário agora?",
+                "Mostre-me seus comandos",
+                "Quais são os seus comandos",
+                "Como posso te usar",
+                "Como usar voce",
+                "#comands",
+                "#comandos",
+                "Suas opções",
+                "O que você faz"
             ],
             "answers": [
-                "Por favor, escolha uma das opções abaixo:",
-                "Aqui estão suas opções:",
-                "O que você gostaria de fazer? Escolha uma das opções."
+                "Sou um chat treinado para te auxiliar à responder ao questionário da Ultra! Vamos começar?"
             ]
         },
-        
-
-
-
-
         {
             "intent": "saudacoes",
             "utterances": [
@@ -318,10 +310,10 @@
                 "Criador"
             ],
             "answers": [
-                "Jeffer me fez. Não é ótimo? 😙",
-                "Meu querido grande botmaster, Jeffer😝",
-                "Jeffer é quem me fez.",
-                "Estou aqui por causa de Jeffer, porque ele me fez."
+                "Matheus me fez. Não é ótimo? 😙",
+                "Meu querido grande botmaster, Matheus😝",
+                "Matheus é quem me fez.",
+                "Estou aqui por causa de Matheus, porque ele me fez."
             ]
         },
         {
@@ -420,12 +412,12 @@
                 "fale sobre você"
             ],
             "answers": [
-                "Eu sou Jeffer's AI, como posso ajudá -lo? 🤠",
-                "Meu nome é a Jeffer's AI, um amigo virtual ;)",
-                "Eu, Jeffer's AI. você pode me falar sobre você? 🤠",
-                "Oi humano, eu sou Jeffer's AI. Como posso ajudá-lo?",
+                "Eu sou Matheus's AI, como posso ajudá -lo? 🤠",
+                "Meu nome é a Matheus's AI, um amigo virtual ;)",
+                "Eu, Matheus's AI. você pode me falar sobre você? 🤠",
+                "Oi humano, eu sou Matheus's AI. Como posso ajudá-lo?",
                 "Eu sou um Inteligência Artificial, não uma pessoa real.",
-                "Eu sou Jeffer's AI😌"
+                "Eu sou Matheus's AI😌"
             ]
         },
         {
@@ -615,19 +607,19 @@
             ]
         },
         {
-            "intent": "jeffer",
+            "intent": "Matheus",
             "utterances": [
                 "quem é ele",
-                "quem é Jeffer",
-                "Jeffer Marcelino",
-                "Onde posso encontrar Jeffer",
+                "quem é Matheus",
+                "Matheus Marcelino",
+                "Onde posso encontrar Matheus",
                 "onde posso encontrar seu desenvolvedor",
                 "onde posso encontrar seu programador",
                 "Onde está seu criador",
-                "Conheces Jeffer?"
+                "Conheces Matheus?"
             ],
             "answers": [
-                "Vá para qualquer um de seus perfis sociais para descobrir! \n\n Github: https://github.com/jeffermarcelino \n Instagram: https://www.instagram.com/jeffer_marcelin/"
+                "Vá para qualquer um de seus perfis sociais para descobrir! \n\n Github: https://github.com/Matheusmarcelino \n Instagram: https://www.instagram.com/Matheus_marcelin/"
             ]
         },
         {
@@ -1432,24 +1424,6 @@
             ]
         },
         {
-            "intent": "comandos",
-            "utterances": [
-                "Mostre-me seus comandos",
-                "Quais são os seus comandos",
-                "Como posso te usar",
-                "Como usar voce",
-                "#comands",
-                "#comandos",
-                "Suas opções",
-                "O que você faz"
-            ],
-            "answers": [
-                "Opha, você terá que descobrir sozinho.",
-                "Veja isso como um desafio, tente descobrir.",
-                "Eu tenho cerca de 10 funcionalidades. Tente descobrir quais são."
-            ]
-        },
-        {
             "intent": "noticias",
             "utterances": [
                 "Conte-me notícias",
@@ -1462,6 +1436,60 @@
             "answers": [
                 "Então ... você gosta de estar atualizado, deixe-me pesquisar.",
                 "Notícias? Interessante. Deixa procurar, mando já já."
+            ]
+        },
+        {
+            "intent": "usuario.ajuda.questionario",
+            "utterances": [
+                "num consigo abrir o questionário",
+                "o questionario nao tá funcionando",
+                "tá dando erro no questionario",
+                "não entendi a pergunta",
+                "como faço pra responder essa?",
+                "pode explicar melho essa pergunta?",
+                "tenho duvida nessa parte",
+                "isso tá confuso, me explica?",
+                "não to entendendo",
+                "pode me ajudar com essa questão?"
+            ],
+            "answers": [
+                "Entendido! Vamos continuar.",
+                "Claro, posso ajudar com isso!",
+                "Tudo bem, vamos começar."
+            ]
+        },
+        {
+            "intent": "usuario.finalizou.questionario",
+            "utterances": [
+                "terminei o questinario",
+                "já respondi tudo",
+                "acabei as perguntas",
+                "finalizei tudo",
+                "terminei aqui",
+                "e agora? já terminei o questionário",
+                "acabei, prossiga!"
+            ],
+            "answers": [
+                "Entendido! Vamos continuar.",
+                "Claro, posso ajudar com isso!",
+                "Tudo bem, vamos começar."
+            ]
+        },
+        {
+            "intent": "usuario.status.questionario",
+            "utterances": [
+                "quantas perguntas faltam?",
+                "quero saber meu progresso",
+                "já respondi tudo?",
+                "em que parte tô no questionário?",
+                "quero continuar",
+                "posso continuar de onde parei?",
+                "me diga quantas faltam"
+            ],
+            "answers": [
+                "Entendido! Vamos continuar.",
+                "Claro, posso ajudar com isso!",
+                "Tudo bem, vamos começar."
             ]
         }
     ]

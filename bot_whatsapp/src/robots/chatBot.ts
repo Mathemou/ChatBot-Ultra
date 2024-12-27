@@ -1,3 +1,4 @@
+require('dotenv').config();
 import axios from "axios";
 import { removeEmojis } from "@nlpjs/emoji";
 import { dockStart } from "@nlpjs/basic";
@@ -77,7 +78,7 @@ function processarRespostaEnquete(number: string, message: string, wamid: string
 async function processarImagem(number: string, image: any, wamid: string) {
   try {
     const mediaId = image.id;
-    const token = "EAAM5NV98bJ0BOyQ7ZAtAsxGcdAIx51YievhWZBBSo5GENtnKrgfUHUfJ1ZBLVS7G1zZCmUZBb655MRvZAaxAcMAkNeWEDTL3PrDvFPVBcCcwfoMJJRBh5qzdb8GAMx3zLDHvmuAlkmkeNsxtE5KTxGOSd3PX9hqM02gNjSPMxbxSQI1NhZBpQxk8BzufwZCdaT8ZCO3tB2EC9rd9yozBZAQZCHifHS6Ev7U"; // Certifique-se de que a variável de ambiente está configurada
+    const token = `${process.env.WA_TOKEN}`; // Certifique-se de que a variável de ambiente está configurada
 
     // Obter URL da mídia
     const mediaResponse = await axios.get(`https://graph.facebook.com/v14.0/${mediaId}`, {
@@ -151,46 +152,44 @@ const chatBot = async (number: string, name: string, input: string, wamid: strin
   }
 
   try {
-    if (image) {
+    console.log(`nome: ${name}, input: ${input}, wamid: ${wamid}, image: ${image}, interactive: ${interactive}`);
+    if (image) { // Se há uma imagem na mensagem recebida
       console.log(`Imagem recebida de ${number}, iniciando processamento...`);
-
       // Processa a imagem recebida
       await processarImagem(number, image, wamid);
-    } else {
+    } else if (!interactive) { // Se não há imagem na mensagem recebida, e a mensagem não é interativa (veio de um botão)
       console.log(`Processando mensagem de texto de ${number}: "${input}"`);
       const answer = await compute(manager, input);
       console.log("Intenção detectada:", answer.intent);
-      if (enqueteProgresso[number]) {
+      if (enqueteProgresso[number]) {// Se o usuário já está respondendo a enquete
         console.log(`Usuário está em progresso de enquete. Na pergunta "${number}"`);
         processarRespostaEnquete(number, input, wamid);
-      } else if (answer.intent === "usuario.enquete") {
+      } 
+       else if (answer.intent == "usuario.duvida"){ // O usuário tem alguma dúvida sobre o funcionamento do sistema
+        sendMessage(number, `${answer.answer}`, wamid);
+        setTimeout(() => {sendInteractiveButtons(number, wamid);},1500)
+       }
+       else if (answer.intent === "usuario.iniciar.enquete") {//Se o usuário quer iniciar a enquete
         console.log("Usuário quer iniciar uma enquete. Enviando opções...");
         iniciarEnquete(number, wamid);
-      } else if (answer.intent === "saudacoes.ola") {
+      }
+       else if (answer.intent === "saudacoes.ola") {// Se o usuário está dando saudações
         console.log("Intenção de saudação detectada.");
         sendMessage(number, `${answer.answer}`, wamid);
         setTimeout(() => {sendInteractiveButtons(number, wamid);},1500)
-      } 
-       if (interactive?.list_reply?.id === "form1" ) {
-        sendMessage(number, "Você escolheu iniciar a Enquete 1.", wamid);
-      //  iniciarEnquete(number, wamid, "enquete1");
-     }
-        if (interactive?.list_reply?.id === "form2" ) {
-        sendMessage(number, "Você escolheu iniciar a Enquete 1.", wamid);
-      //  iniciarEnquete(number, wamid, "enquete1");
-    }
-    
-      
-      
-      
-      else {
-        if (interactive?.list_reply?.id === "form1" ) {
-          sendMessage(number, "Você escolheu iniciar a Enquete 1.", wamid);
-        //  iniciarEnquete(number, wamid, "enquete1");
-       }
-          sendMessage(number, "Desculpe, não entendi. Poderia reformular?", wamid);
-          sendMessage(number, input, wamid);
-
+      }
+       else { // Ele não conseguiu entender a intenção do usuário, logo pergunta algo
+          sendMessage(number, `Desculpe, não entendi a mensagem: "${input}", sou treinado apenas para te auxiliar à preencher nosso formulário. Poderia reformular?`, wamid);
+      }
+    } else if (interactive) { // Se a mensagem recebida é interativa (veio de um botão)
+      console.log(`Mensagem interativa recebida de ${number}.`);
+      if (interactive.list_reply.id === "cadastro") {
+        sendMessage(number, "Você escolheu cadastrar. Por favor, envie sua foto.", wamid);
+      } else if (interactive.list_reply.id === "formulario") {
+        sendMessage(number, "Você escolheu responder o formulário. Iniciando enquete...", wamid);
+        iniciarEnquete(number, wamid);
+      } else if (interactive.list_reply.id === "sair") {
+        sendMessage(number, "Você escolheu sair. Até mais!", wamid);
       }
     }
   } catch (error) {
