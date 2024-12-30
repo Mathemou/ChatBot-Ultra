@@ -2,12 +2,14 @@ import psycopg2
 from dotenv import load_dotenv
 import os
 
-# Carregar as variáveis do arquivo .env
-load_dotenv()
+load_dotenv(dotenv_path="C:/Users/mathe/Desktop/ChatBot Ultra/ChatBot-Ultra/.env")
 
 # Função para criar o banco de dados
 def create_database(db_name, user, password, host="localhost"):
-    connection = None  # Certifique-se de inicializar a variável
+    print("db_name:", db_name)
+    print("user:", user)
+    print("password:", password)
+    print("host:", host)
     try:
         # Conexão com o PostgreSQL
         connection = psycopg2.connect(
@@ -35,14 +37,9 @@ def create_database(db_name, user, password, host="localhost"):
 
 # Exemplo de uso
 if __name__ == "__main__":
-    print("Criando banco de dados...")
-    print("Host:", os.getenv("BD_HOST"))
-    print("Database:", os.getenv("BD_DATABASE"))
-    print("User:", os.getenv("BD_USER"))
-    print("Password:", os.getenv("BD_PASSWORD"))
     create_database(
-        db_name=os.getenv("BD_DATABASE"),
+        db_name=os.getenv("BD_NAME"),
         user=os.getenv("BD_USER"),
         password=os.getenv("BD_PASSWORD"),
         host=os.getenv("BD_HOST")
-    )
+    ) 

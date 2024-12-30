@@ -5,11 +5,16 @@ import os
 # Carregar as variáveis do arquivo .env
 load_dotenv()
 
+print("BD_HOST:", os.getenv("BD_HOST"))
+print("BD_NAME:", os.getenv("BD_NAME"))
+print("BD_USER:", os.getenv("BD_USER"))
+print("BD_PASSWORD:", os.getenv("BD_PASSWORD"))
+
 # Conexão com o banco de dados
 try:
     connection = psycopg2.connect(
         host=os.getenv("BD_HOST"),
-        database=os.getenv("BD_DATABASE"),
+        database=os.getenv("BD_NAME"),
         user=os.getenv("BD_USER"),
         password=os.getenv("BD_PASSWORD")
     )
