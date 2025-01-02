@@ -5,11 +5,6 @@ import os
 # Carregar as variáveis do arquivo .env
 load_dotenv()
 
-print("BD_HOST:", os.getenv("BD_HOST"))
-print("BD_NAME:", os.getenv("BD_NAME"))
-print("BD_USER:", os.getenv("BD_USER"))
-print("BD_PASSWORD:", os.getenv("BD_PASSWORD"))
-
 # Conexão com o banco de dados
 try:
     connection = psycopg2.connect(
@@ -24,17 +19,20 @@ try:
     cursor.execute('''
     CREATE TABLE IF NOT EXISTS Usuarios (
         id SERIAL PRIMARY KEY,
-        telefone VARCHAR(20) UNIQUE NOT NULL
+        telefone VARCHAR(20) UNIQUE NOT NULL,
+        email VARCHAR(255) UNIQUE NOT NULL,
+        nome VARCHAR(255) NOT NULL
     );
     ''')
 
     # Tabela Perguntas
     cursor.execute('''
-    CREATE TABLE IF NOT EXISTS Perguntas (
+        CREATE TABLE Perguntas (
         id SERIAL PRIMARY KEY,
-        texto VARCHAR(255) NOT NULL,
-        tipo_resposta VARCHAR(50) NOT NULL,
-        ordem INT NOT NULL
+        texto VARCHAR(255) NOT NULL,          -- Texto da pergunta
+        tipo_pergunta VARCHAR(50) NOT NULL,  -- Tipo da pergunta (aberta, fechada, condicional ou loop)
+        enquete INT NOT NULL,                -- Identifica a qual enquete a pergunta pertence
+        ativa BOOLEAN NOT NULL DEFAULT TRUE  -- Indica se a pergunta está ativa (true = ativa, false = inativa)
     );
     ''')
 
