@@ -27,5 +27,18 @@ else
     exit 1
 fi
 
+# Executa o script populate-bd.py
+echo "Executando populate-bd.py..."
+python3 populate-bd.py
+
+# Verifica se o populate-bd.py foi executado com sucesso
+if [ $? -eq 0 ]; then
+    echo "populate-bd.py executado com sucesso!"
+else
+    echo "Erro ao executar populate-bd.py."
+    exit 1
+fi
+
 # Exibe uma mensagem indicando que todos os scripts foram executados com sucesso
 echo "Todos os scripts de configuração do banco de dados foram executados com sucesso!"
+
