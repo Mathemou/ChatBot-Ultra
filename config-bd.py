@@ -28,11 +28,16 @@ try:
     # Tabela Perguntas
     cursor.execute('''
         CREATE TABLE Perguntas (
-        id SERIAL PRIMARY KEY,
-        texto VARCHAR(255) NOT NULL,          -- Texto da pergunta
-        tipo_pergunta VARCHAR(50) NOT NULL,  -- Tipo da pergunta (aberta, fechada, condicional ou loop)
-        enquete INT NOT NULL,                -- Identifica a qual enquete a pergunta pertence
-        ativa BOOLEAN NOT NULL DEFAULT TRUE  -- Indica se a pergunta está ativa (true = ativa, false = inativa)
+    id SERIAL PRIMARY KEY,
+    texto VARCHAR(255) NOT NULL,           -- Texto da pergunta
+    tipo_pergunta SMALLINT NOT NULL,       -- Código do tipo da pergunta (1, 2, 3 ou 4)
+    enquete INT NOT NULL,                 -- Identifica a qual enquete a pergunta pertence
+    ativa BOOLEAN NOT NULL DEFAULT TRUE,  -- Indica se a pergunta está ativa (true = ativa, false = inativa)
+    pergunta_anterior INT,                -- Refere-se à pergunta anterior (tipo "fechada")
+    resposta_condicional VARCHAR(255),    -- Resposta que ativa esta pergunta (quando for condicional)
+    opcoes TEXT[],                        -- Array com opções de resposta (apenas para perguntas fechadas)
+    FOREIGN KEY (pergunta_anterior) REFERENCES Perguntas(id),
+    CONSTRAINT tipo_pergunta_check CHECK (tipo_pergunta BETWEEN 1 AND 4) -- Garantir valores válidos para o tipo de pergunta 1 - aberta, 2 - fechada, 3 - condicional e 4 - loop
     );
     ''')
 
