@@ -1,4 +1,4 @@
-```markdown
+
 ## Conectando ao banco de dados "chatbot" usando PostgreSQL pelo terminal psql
 
 Para conectar ao banco de dados "chatbot" usando o terminal `psql`, siga os passos abaixo:
@@ -14,7 +14,6 @@ Para conectar ao banco de dados "chatbot" usando o terminal `psql`, siga os pass
 
 Se a conexão for bem-sucedida, você verá o prompt do `psql` indicando que está conectado ao banco de dados "chatbot".
 
-```markdown
 ## Alterando a code page do terminal para Windows-1252
 
 Para alterar a code page do terminal para Windows-1252, siga os passos abaixo:
@@ -27,5 +26,3 @@ Para alterar a code page do terminal para Windows-1252, siga os passos abaixo:
     ```
 
 3. A code page do terminal será alterada para Windows-1252.
-```
-```
