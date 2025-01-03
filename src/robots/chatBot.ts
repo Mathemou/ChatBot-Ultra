@@ -18,11 +18,13 @@ import { send } from "process";
 import { log } from "console";
 import { setAnwsers } from "../setAnwsers";
 
-const normalizer = new Normalizer();
-let manager: any;
-const users: User[] = [];
-const questions: Question[] = [];
-const enquetes: string[] = [];
+const normalizer = new Normalizer(); // Instância do normalizador de texto
+let manager: any; // Gerenciador NLP treinado
+const users: User[] = []; // Armazena os usuários cadastrados
+const questions: Question[] = []; // Armazena as perguntas disponíveis
+const enquetes: string[] = []; // Armazena os IDs das enquetes disponíveis
+let inLoopQuestion = false; // Se a pergunta atual está em loop
+let respostasLoop = ""; // Respostas do usuário em loop
 
 // Armazena o progresso das enquetes para cada usuário
 let enqueteProgresso: { 
@@ -66,38 +68,54 @@ async function iniciarEnquete(number: string, wamId: string, enqueteId: string) 
  * @param {string} wamid - ID da mensagem original.
  */
 function processarRespostaEnquete(number: string, message: string, wamid: string, interactive?: any) {
-  const progresso = enqueteProgresso[number];
-  const perguntaAtual = questions[progresso.index].texto;
-  if(message !== "Pergunta pulada (não foi ativada pela condição)"){
-    if(!interactive){
-      progresso.respostas.push({ pergunta: perguntaAtual, resposta: message });
-    } else if (interactive) {
-      progresso.respostas.push({ pergunta: perguntaAtual, resposta: interactive.button_reply.title });
+  const progresso = enqueteProgresso[number]; // Progresso da enquete do usuário
+  const perguntaAtual = questions[progresso.index].texto; // Pergunta atual
+  if(!inLoopQuestion){ // Se a pergunta atual não está em loop
+    if(message !== "Pergunta pulada (não foi ativada pela condição)"){
+      if(!interactive){
+        progresso.respostas.push({ pergunta: perguntaAtual, resposta: message });
+      } else if (interactive) {
+        progresso.respostas.push({ pergunta: perguntaAtual, resposta: interactive.button_reply.title });
+      }
+    }
+    
+    
+    if (progresso.index < questions.length - 1) {
+        console.log(`Processando resposta para a pergunta "${perguntaAtual}"...`);
+        progresso.index++;
+        const proximaPergunta = questions[progresso.index];
+        processarPergunta(number, wamid, proximaPergunta);
+    } else {
+        //salvarRespostasJsonCentralizado('respostas', number, "form1", progresso.respostas);
+        console.log("Informações da enquete:", JSON.stringify(enqueteProgresso[number], null, 2));
+        for (let i = 0; i < enqueteProgresso[number].respostas.length; i++) {
+          const pergunta = enqueteProgresso[number].respostas[i].pergunta;
+          const resposta = enqueteProgresso[number].respostas[i].resposta;
+          const perguntaId = questions.find(q => q.texto === pergunta)?.id;
+          const userId = users.find(u => u.telefone === "+" + number)?.id;
+          if (perguntaId) {
+            setAnwsers(userId!!, perguntaId, resposta);
+            console.log(`Resposta salva para a pergunta "${pergunta}": ${resposta}`);
+          }
+        }
+        delete enqueteProgresso[number];
+        sendMessage(number, "Enquete finalizada! Obrigado por participar.", wamid);
+    }
+  } else if (!interactive && inLoopQuestion) { 
+    // Pega a resposta do usuário e processa a pergunta novamente
+    respostasLoop += `${message}, `;
+    sendInteractiveButtons(number, wamid, "Há mais alguma resposta?", { id: 'sim', title: 'Sim' }, { id: 'nao', title: 'Não' });
+  } else if (interactive && inLoopQuestion) { 
+    if (interactive.button_reply.id === "sim") {
+      sendMessage(number, "Repetindo a pergunta...", wamid);
+      sendMessage(number, perguntaAtual, wamid);
+    } else if (interactive.button_reply.id === "nao") {
+      inLoopQuestion = false;
+      respostasLoop = respostasLoop.slice(0, -2);
+      processarRespostaEnquete(number, respostasLoop, wamid);
     }
   }
   
-  
-  if (progresso.index < questions.length - 1) {
-      console.log(`Processando resposta para a pergunta "${perguntaAtual}"...`);
-      progresso.index++;
-      const proximaPergunta = questions[progresso.index];
-      processarPergunta(number, wamid, proximaPergunta);
-  } else {
-      //salvarRespostasJsonCentralizado('respostas', number, "form1", progresso.respostas);
-      console.log("Informações da enquete:", JSON.stringify(enqueteProgresso[number], null, 2));
-      for (let i = 0; i < enqueteProgresso[number].respostas.length; i++) {
-        const pergunta = enqueteProgresso[number].respostas[i].pergunta;
-        const resposta = enqueteProgresso[number].respostas[i].resposta;
-        const perguntaId = questions.find(q => q.texto === pergunta)?.id;
-        const userId = users.find(u => u.telefone === "+" + number)?.id;
-        if (perguntaId) {
-          setAnwsers(userId!!, perguntaId, resposta);
-          console.log(`Resposta salva para a pergunta "${pergunta}": ${resposta}`);
-        }
-      }
-      delete enqueteProgresso[number];
-      sendMessage(number, "Enquete finalizada! Obrigado por participar.", wamid);
-  }
 }
 
 /**
@@ -126,9 +144,6 @@ function processarPergunta(number: string, wamid: string, question: Question) {
       sendInteractiveButtons(number, wamid, question.texto, ...buttons);
       break;
     case 3:
-      console.log("Pergunta condicional detectada.");
-      
-
       // Tipo 3: Pergunta condicional
       const perguntaAnterior = questions.find(q => q.id === question.pergunta_anterior); // A pergunta que, quando respondida com a resposta_condicional, ativa esta pergunta
       const respostaCondicional = question.resposta_condicional; // Resposta necessária para ativar esta pergunta
@@ -145,7 +160,9 @@ function processarPergunta(number: string, wamid: string, question: Question) {
       break;
     case 4:
       // Tipo 4: Pergunta em loop
-      sendMessage(number, `${question.texto} (Loop)`, wamid);
+      respostasLoop = "";
+      inLoopQuestion = true;
+      sendMessage(number, `${question.texto}`, wamid);
       break;
     default:
       console.error(`Tipo de pergunta desconhecido: ${question.tipo_pergunta}`);
