@@ -34,8 +34,8 @@ def create_database(db_name, user, password, host="localhost"):
 # Exemplo de uso
 if __name__ == "__main__":
     create_database(
-        db_name=os.getenv("BD_NAME"),
-        user=os.getenv("BD_USER"),
-        password=os.getenv("BD_PASSWORD"),
-        host=os.getenv("BD_HOST")
+        db_name=os.getenv("DB_NAME"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        host=os.getenv("DB_HOST")
     ) 

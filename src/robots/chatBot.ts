@@ -8,9 +8,15 @@ import corpusPt from "./corpus-pt.json";
 import enquete from "../survey.json";
 import fs from "fs";
 import path from "path";
+import { getUsers } from '../getUserData';
+import { User } from '../interface/User';
+import { getQuestions } from '../getQuestions';
+import { Question } from "../interface/Question";
 
 const normalizer = new Normalizer();
 let manager: any;
+
+
 
 // Armazena o progresso das enquetes para cada usuário
 let enqueteProgresso: { 
@@ -146,7 +152,13 @@ async function compute(nlp: any, msg: string) {
  * @param {string} wamid - ID único da mensagem no WhatsApp.
  * @param {any} image - Dados de imagem enviados pelo usuário.
  */
-const chatBot = async (number: string, name: string, input: string, wamid: string, image?: any,interactive?:any) => {  
+const chatBot = async (number: string, name: string, input: string, wamid: string, image?: any,interactive?:any) => {
+  // Teste para recuperar dados do banco de dados---
+  const users: User[] = await getUsers();
+  console.log('Usuários recuperados:', users);
+  const questions: Question[] = await getQuestions();
+  console.log('Perguntas recuperadas:', questions);
+  //--------------------------------
   if (!manager) {
     manager = await train(manager); // Garante que o modelo é treinado apenas uma vez
   }

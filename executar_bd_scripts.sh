@@ -3,39 +3,39 @@
 # Exibe uma mensagem indicando que o script começou
 echo "Iniciando a execução dos scripts para configuração do banco de dados..."
 
-# Executa o script create-bd.py
-echo "Executando create-bd.py..."
-python3 create-bd.py
+# Executa o script create_db.py
+echo "Executando create_db.py..."
+python3 "db config files/create_db.py"
 
-# Verifica se o create-bd.py foi executado com sucesso
+# Verifica se o create_db.py foi executado com sucesso
 if [ $? -eq 0 ]; then
-    echo "create-bd.py executado com sucesso!"
+    echo "create_db.py executado com sucesso!"
 else
-    echo "Erro ao executar create-bd.py. Saindo."
+    echo "Erro ao executar create_db.py. Saindo."
     exit 1
 fi
 
-# Executa o script config-bd.py
-echo "Executando config-bd.py..."
-python3 config-bd.py
+# Executa o script config_db.py
+echo "Executando config_db.py..."
+python3 "db config files/config_db.py"
 
-# Verifica se o config-bd.py foi executado com sucesso
+# Verifica se o config_db.py foi executado com sucesso
 if [ $? -eq 0 ]; then
-    echo "config-bd.py executado com sucesso!"
+    echo "config_db.py executado com sucesso!"
 else
-    echo "Erro ao executar config-bd.py."
+    echo "Erro ao executar config_db.py."
     exit 1
 fi
 
-# Executa o script populate-bd.py
-echo "Executando populate-bd.py..."
-python3 populate-bd.py
+# Executa o script populate_db.py
+echo "Executando populate_db.py..."
+python3 "db config files/populate_db.py"
 
-# Verifica se o populate-bd.py foi executado com sucesso
+# Verifica se o populate_db.py foi executado com sucesso
 if [ $? -eq 0 ]; then
-    echo "populate-bd.py executado com sucesso!"
+    echo "populate_db.py executado com sucesso!"
 else
-    echo "Erro ao executar populate-bd.py."
+    echo "Erro ao executar populate_db.py."
     exit 1
 fi
 
