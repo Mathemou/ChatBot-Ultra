@@ -16,6 +16,7 @@ import { getQuestionsByEnquete } from '../getQuestions';
 import { get } from "http";
 import { send } from "process";
 import { log } from "console";
+import { setAnwsers } from "../setAnwsers";
 
 const normalizer = new Normalizer();
 let manager: any;
@@ -84,6 +85,16 @@ function processarRespostaEnquete(number: string, message: string, wamid: string
   } else {
       //salvarRespostasJsonCentralizado('respostas', number, "form1", progresso.respostas);
       console.log("Informações da enquete:", JSON.stringify(enqueteProgresso[number], null, 2));
+      for (let i = 0; i < enqueteProgresso[number].respostas.length; i++) {
+        const pergunta = enqueteProgresso[number].respostas[i].pergunta;
+        const resposta = enqueteProgresso[number].respostas[i].resposta;
+        const perguntaId = questions.find(q => q.texto === pergunta)?.id;
+        const userId = users.find(u => u.telefone === "+" + number)?.id;
+        if (perguntaId) {
+          setAnwsers(userId!!, perguntaId, resposta);
+          console.log(`Resposta salva para a pergunta "${pergunta}": ${resposta}`);
+        }
+      }
       delete enqueteProgresso[number];
       sendMessage(number, "Enquete finalizada! Obrigado por participar.", wamid);
   }
