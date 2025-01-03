@@ -5,18 +5,23 @@ import { dockStart } from "@nlpjs/basic";
 import { Normalizer } from "@nlpjs/core";
 import { sendMessage, sendImage, toTitleCase, sendInteractiveButtons, sendListMessage, salvarRespostasJsonCentralizado } from './functions';
 import corpusPt from "./corpus-pt.json";
-import enquete from "../survey.json";
 import fs from "fs";
 import path from "path";
 import { getUsers } from '../getUserData';
 import { User } from '../interface/User';
 import { getQuestions } from '../getQuestions';
 import { Question } from "../interface/Question";
+import { getDistinctEnquetes } from '../getQuestions';
+import { getQuestionsByEnquete } from '../getQuestions';
+import { get } from "http";
+import { send } from "process";
+import { log } from "console";
 
 const normalizer = new Normalizer();
 let manager: any;
-
-
+const users: User[] = [];
+const questions: Question[] = [];
+const enquetes: string[] = [];
 
 // Armazena o progresso das enquetes para cada usuário
 let enqueteProgresso: { 
@@ -46,10 +51,11 @@ async function train(nlp: any) {
  * @param {string} number - Número do usuário.
  * @param {string} wamid - ID da mensagem original.
  */
-function iniciarEnquete(number: string, wamid: string) {
+async function iniciarEnquete(number: string, wamId: string, enqueteId: string) {
   enqueteProgresso[number] = { index: 0, respostas: [] };
-  const primeiraPergunta = enquete.enquete1[0].pergunta;
-  sendMessage(number, primeiraPergunta, wamid);
+  questions.push(...await getQuestionsByEnquete(enqueteId));
+  const primeiraPergunta = questions[0].texto;
+  sendMessage(number, primeiraPergunta, wamId);
 }
 
 /**
@@ -58,20 +64,81 @@ function iniciarEnquete(number: string, wamid: string) {
  * @param {string} message - Resposta do usuário.
  * @param {string} wamid - ID da mensagem original.
  */
-function processarRespostaEnquete(number: string, message: string, wamid: string) {
+function processarRespostaEnquete(number: string, message: string, wamid: string, interactive?: any) {
   const progresso = enqueteProgresso[number];
-  const perguntaAtual = enquete.enquete1[progresso.index].pergunta;
-
-  progresso.respostas.push({ pergunta: perguntaAtual, resposta: message });
-
-  if (progresso.index < enquete.enquete1.length - 1) {
+  const perguntaAtual = questions[progresso.index].texto;
+  if(message !== "Pergunta pulada (não foi ativada pela condição)"){
+    if(!interactive){
+      progresso.respostas.push({ pergunta: perguntaAtual, resposta: message });
+    } else if (interactive) {
+      progresso.respostas.push({ pergunta: perguntaAtual, resposta: interactive.button_reply.title });
+    }
+  }
+  
+  
+  if (progresso.index < questions.length - 1) {
+      console.log(`Processando resposta para a pergunta "${perguntaAtual}"...`);
       progresso.index++;
-      const proximaPergunta = enquete.enquete1[progresso.index].pergunta;
-      sendMessage(number, proximaPergunta, wamid);
+      const proximaPergunta = questions[progresso.index];
+      processarPergunta(number, wamid, proximaPergunta);
   } else {
-      salvarRespostasJsonCentralizado('respostas', number, "form1", progresso.respostas);
+      //salvarRespostasJsonCentralizado('respostas', number, "form1", progresso.respostas);
+      console.log("Informações da enquete:", JSON.stringify(enqueteProgresso[number], null, 2));
       delete enqueteProgresso[number];
       sendMessage(number, "Enquete finalizada! Obrigado por participar.", wamid);
+  }
+}
+
+/**
+ * Processa uma pergunta com base no tipo de pergunta.
+ * @param {string} number - Número do usuário.
+ * @param {string} wamid - ID da mensagem original.
+ * @param {Question} question - Objeto de pergunta.
+ */
+function processarPergunta(number: string, wamid: string, question: Question) {
+  switch (question.tipo_pergunta) {
+    case 1:
+      // Tipo 1: Pergunta aberta
+      sendMessage(number, question.texto, wamid);
+      break;
+    case 2:
+      // Tipo 2: Pergunta fechada
+      if (!question.opcoes) {
+        console.error(`Pergunta fechada sem opções: ${question.id}`);
+        sendMessage(number, "Ocorreu um erro ao processar a pergunta. Tente novamente mais tarde.", wamid);
+        return;
+      }
+      const buttons = question.opcoes.map((opcao, index) => ({
+        id: `${question.id}_${index}`,
+        title: opcao
+      }));
+      sendInteractiveButtons(number, wamid, question.texto, ...buttons);
+      break;
+    case 3:
+      console.log("Pergunta condicional detectada.");
+      
+
+      // Tipo 3: Pergunta condicional
+      const perguntaAnterior = questions.find(q => q.id === question.pergunta_anterior); // A pergunta que, quando respondida com a resposta_condicional, ativa esta pergunta
+      const respostaCondicional = question.resposta_condicional; // Resposta necessária para ativar esta pergunta
+      console.log(`Pergunta anterior: ${perguntaAnterior?.texto}, resposta condicional: ${respostaCondicional}`);
+      //console.log(`Enquete progresso: ${JSON.stringify(enqueteProgresso[number])}`);
+      const respostaAnterior = enqueteProgresso[number].respostas.find(r => r.pergunta === perguntaAnterior!!.texto && r.resposta === respostaCondicional);
+      console.log(`Resposta anterior: ${respostaAnterior}`);
+      if (respostaAnterior) { // Se a resposta condicional foi dada na pergunta anterior
+        sendMessage(number, question.texto, wamid);
+      } else {
+        console.log("Pergunta condicional não ativada. Pulando para a próxima pergunta...");
+        processarRespostaEnquete(number, "Pergunta pulada (não foi ativada pela condição)", wamid);
+      }
+      break;
+    case 4:
+      // Tipo 4: Pergunta em loop
+      sendMessage(number, `${question.texto} (Loop)`, wamid);
+      break;
+    default:
+      console.error(`Tipo de pergunta desconhecido: ${question.tipo_pergunta}`);
+      sendMessage(number, "Ocorreu um erro ao processar a pergunta. Tente novamente mais tarde.", wamid);
   }
 }
 
@@ -153,56 +220,68 @@ async function compute(nlp: any, msg: string) {
  * @param {any} image - Dados de imagem enviados pelo usuário.
  */
 const chatBot = async (number: string, name: string, input: string, wamid: string, image?: any,interactive?:any) => {
-  // Teste para recuperar dados do banco de dados---
-  const users: User[] = await getUsers();
-  console.log('Usuários recuperados:', users);
-  const questions: Question[] = await getQuestions();
-  console.log('Perguntas recuperadas:', questions);
-  //--------------------------------
+  
   if (!manager) {
     manager = await train(manager); // Garante que o modelo é treinado apenas uma vez
   }
 
+  if (users.length === 0) {
+    users.push(...await getUsers());
+    console.log('Usuários recuperados:', users);
+  }
+
+  /* if (questions.length === 0) {
+    questions.push(...await getQuestions());
+    console.log('Perguntas recuperadas:', questions);
+  } */ // Recupera todas as perguntas do banco de dados, não faz sentido fazer isso antes de saber qual enquete o cabra quer responder
+
+  if (enquetes.length === 0) {
+    enquetes.push(...await getDistinctEnquetes());
+    //console.log('Enquetes recuperadas:', enquetes);
+  }
   try {
     console.log(`nome: ${name}, input: ${input}, wamid: ${wamid}, image: ${image}, interactive: ${interactive}`);
     if (image) { // Se há uma imagem na mensagem recebida
       console.log(`Imagem recebida de ${number}, iniciando processamento...`);
       // Processa a imagem recebida
       await processarImagem(number, image, wamid);
-    } else if (!interactive) { // Se não há imagem na mensagem recebida, e a mensagem não é interativa (veio de um botão)
-      console.log(`Processando mensagem de texto de ${number}: "${input}"`);
-      const answer = await compute(manager, input);
-      console.log("Intenção detectada:", answer.intent);
+    } else { // Se não há imagem na mensagem recebida
       if (enqueteProgresso[number]) {// Se o usuário já está respondendo a enquete
-        console.log(`Usuário está em progresso de enquete. Na pergunta "${number}"`);
-        processarRespostaEnquete(number, input, wamid);
-      } 
-       else if (answer.intent == "usuario.duvida"){ // O usuário tem alguma dúvida sobre o funcionamento do sistema
+        console.log(`Usuário está em progresso de enquete. Na pergunta "${enqueteProgresso[number].index}"`);
+        processarRespostaEnquete(number, input, wamid, interactive);
+      } else {
+        const answer = await compute(manager, input);
+        console.log("Intenção detectada:", answer.intent);
+      
+       if (answer.intent == "usuario.duvida"){ // O usuário tem alguma dúvida sobre o funcionamento do sistema
         sendMessage(number, `${answer.answer}`, wamid);
-        setTimeout(() => {sendInteractiveButtons(number, wamid);},1500)
        }
-       else if (answer.intent === "usuario.iniciar.enquete") {//Se o usuário quer iniciar a enquete
-        console.log("Usuário quer iniciar uma enquete. Enviando opções...");
-        iniciarEnquete(number, wamid);
-      }
        else if (answer.intent === "saudacoes.ola") {// Se o usuário está dando saudações
         console.log("Intenção de saudação detectada.");
-        sendMessage(number, `${answer.answer}`, wamid);
-        setTimeout(() => {sendInteractiveButtons(number, wamid);},1500)
+        const activeUser = users.find(user => user.telefone === "+" + number);
+        if (!activeUser) {
+          sendMessage(number, "Número de telefone não encontrado no sistema. Por favor, cadastre-se primeiro.", wamid);
+          return;
+        } else {
+          sendMessage(number, `Olá! Como posso te ajudar hoje, ${activeUser.nome}?`, wamid);
+          setTimeout(() => {sendInteractiveButtons(number, wamid, "O que deseja fazer", { id: 'formulario', title: 'Escolher' });},1500)
+        }  
+      } else if (interactive && interactive.type === "button_reply" && interactive.button_reply.id === "formulario") { // Se o usuário escolheu responder um formulário
+           // Se o usuário escolheu responder o formulário, agora ele deve escolher qual enquete deseja responder
+              const buttons = enquetes.map((enquete, index) => ({
+              id: enquetes[index],
+              title: enquetes[index]
+              }));
+            sendInteractiveButtons(number, wamid, "Seleciona qual enquete deseja responder:", ...buttons);
+      } else if (interactive && interactive.type === "button_reply" && enquetes.map(String).includes(interactive.button_reply.id)) { // Se o usuário escolheu uma enquete
+        console.log(`Usuário escolheu a enquete "${interactive.button_reply.id}". Iniciando...`);
+        iniciarEnquete(number, wamid, interactive.button_reply.id);
       }
        else { // Ele não conseguiu entender a intenção do usuário, logo pergunta algo
           sendMessage(number, `Desculpe, não entendi a mensagem: "${input}", sou treinado apenas para te auxiliar à preencher nosso formulário. Poderia reformular?`, wamid);
       }
-    } else if (interactive) { // Se a mensagem recebida é interativa (veio de um botão)
-      console.log(`Mensagem interativa recebida de ${number}.`);
-      if (interactive.list_reply.id === "cadastro") {
-        sendMessage(number, "Você escolheu cadastrar. Por favor, envie sua foto.", wamid);
-      } else if (interactive.list_reply.id === "formulario") {
-        sendMessage(number, "Você escolheu responder o formulário. Iniciando enquete...", wamid);
-        iniciarEnquete(number, wamid);
-      } else if (interactive.list_reply.id === "sair") {
-        sendMessage(number, "Você escolheu sair. Até mais!", wamid);
       }
+      
     }
   } catch (error) {
     console.error("------------------------->Erro ao processar mensagem no chatbot:", error);

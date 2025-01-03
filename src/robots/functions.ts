@@ -71,7 +71,15 @@ async function sendListMessage(destination: string, options: any) {
  * @param {string} wmaid - O ID da mensagem original.
  */
 
-const sendInteractiveButtons = (number:string, wmaid:string) => {
+const sendInteractiveButtons = (number: string, wmaid: string, question: string, ...options: { id: string, title: string }[]) => {
+    const buttons = options.map(option => ({
+        type: 'reply',
+        reply: {
+            id: option.id,
+            title: option.title
+        }
+    }));
+
     axios.post(`https://graph.facebook.com/v14.0/${process.env.WAID}/messages`, {
         messaging_product: 'whatsapp',
         context: {
@@ -82,32 +90,10 @@ const sendInteractiveButtons = (number:string, wmaid:string) => {
         interactive: {
             type: 'button',
             body: {
-                text: 'O que deseja fazer?'
+                text: question
             },
             action: {
-                buttons: [
-                    {
-                        type: 'reply',
-                        reply: {
-                            id: 'cadastro',
-                            title: 'Cadastrar'
-                        }
-                    },
-                    {
-                        type: 'reply',
-                        reply: {
-                            id: 'formulario',
-                            title: 'Responder formulário'
-                        }
-                    },
-                    {
-                        type: 'reply',
-                        reply: {
-                            id: 'sair',
-                            title: 'Sair'
-                        }
-                    }
-                ]
+                buttons: buttons
             }
         }
     }, {
