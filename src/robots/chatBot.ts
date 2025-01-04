@@ -108,7 +108,7 @@ function processarRespostaEnquete(number: string, message: string, wamid: string
   } else if (interactive && inLoopQuestion) { 
     if (interactive.button_reply.id === "sim") {
       sendMessage(number, "Repetindo a pergunta...", wamid);
-      sendMessage(number, perguntaAtual, wamid);
+      setTimeout(() => {sendMessage(number, perguntaAtual, wamid);}, 1500);
     } else if (interactive.button_reply.id === "nao") {
       inLoopQuestion = false;
       respostasLoop = respostasLoop.slice(0, -2);
