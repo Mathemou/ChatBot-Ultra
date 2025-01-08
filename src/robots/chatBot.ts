@@ -245,6 +245,19 @@ async function compute(nlp: any, msg: string) {
 
 
 /**
+ * Reseta o progresso da enquete e outras variáveis relacionadas ao usuário.
+ * @param {string} number - Número do usuário.
+ */
+function resetarProgressoUsuario(number: string) {
+  enqueteProgresso[number] = { index: 0, respostas: [] };
+  inLoopQuestion[number] = false;
+  respostasLoop[number] = "";
+  needLocation[number] = false;
+  client[number] = undefined;
+  enteringClientEmail[number] = false;
+}
+
+/**
  * Gerencia a entrada do usuário e gera uma resposta do bot com base nos intents detectados.
  * @async
  * @param {string} number - Número de telefone do destinatário.
