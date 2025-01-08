@@ -4,6 +4,7 @@ import bodyParser from 'body-parser';
 import path from 'path';
 import fs from 'fs';
 import chatBot from './robots/chatBot'; // Importa o módulo central do chatbot
+import { time } from 'console';
 
 const app = express(); // Criação do aplicativo Express
 const PORT = process.env.PORT || 3333; // Define a porta do servidor
@@ -26,7 +27,8 @@ app.post('/hook', async (req: any, res: any) => {
         const { value } = req?.body?.entry[0]?.changes[0];
 
         if (value?.messages) {
-            const { id, from: destination, text, image, interactive } = value.messages[0];
+            console.log('Mensagem recebida:', value.messages[0]);
+            const { id, from: destination, text, image, interactive, location, timestamp, type } = value.messages[0];
             const message = text?.body || ''; // Texto da mensagem, caso exista
 
             // Delega o processamento ao chatbot para gerenciar mensagens e interações
@@ -36,8 +38,10 @@ app.post('/hook', async (req: any, res: any) => {
                 message, // Mensagem de texto
                 id, // ID único da mensagem
                 image, // Dados de imagem, se fornecidos
-              interactive // Dados de interações, se fornecidos
-              
+                interactive, // Dados de interações, se fornecidos
+                location, // Dados de localização, se fornecidos
+                timestamp, // Timestamp da mensagem
+                type // Tipo da mensagem (texto, imagem, interação, localização)
             );
         }
 
