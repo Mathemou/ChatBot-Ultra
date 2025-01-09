@@ -23,7 +23,8 @@ import { convertImageToBase64 } from "./functions";
 const normalizer = new Normalizer(); // Instância do normalizador de texto
 let manager: any; // Gerenciador NLP treinado
 const users: User[] = []; // Armazena os usuários cadastrados
-const questions: Question[] = []; // Armazena as perguntas disponíveis
+//const questions: Question[] = []; // Armazena as perguntas da enquete atual
+let questionsEnquete : { [key: string]: Question[] } = {}; // Armazena as perguntas de cada enquete
 const enquetes: string[] = []; // Armazena os IDs das enquetes disponíveis
 let inLoopQuestion: { [key: string]: boolean } = {}; // Se a pergunta atual está em loop para cada usuário
 let respostasLoop: { [key: string]: string } = {}; // Respostas do usuário em loop, atreladas ao número do usuário
@@ -61,8 +62,11 @@ async function train(nlp: any) {
  */
 async function iniciarEnquete(number: string, wamId: string, enqueteId: string) {
   enqueteProgresso[number] = { index: 0, respostas: [] };
-  questions.push(...await getQuestionsByEnquete(enqueteId));
-  const primeiraPergunta = questions[0].texto;
+  if (!questionsEnquete[number]) {
+    questionsEnquete[number] = []; // Inicializa como array vazio se ainda não existir
+  }
+  questionsEnquete[number].push(...await getQuestionsByEnquete(enqueteId));
+  const primeiraPergunta = questionsEnquete[number][0].texto;
   sendMessage(number, primeiraPergunta, wamId);
 }
 
@@ -74,7 +78,7 @@ async function iniciarEnquete(number: string, wamId: string, enqueteId: string) 
  */
 function processarRespostaEnquete(number: string, message: string, wamid: string, interactive?: any) {
   const progresso = enqueteProgresso[number]; // Progresso da enquete do usuário
-  const perguntaAtual = questions[progresso.index].texto; // Pergunta atual
+  const perguntaAtual = questionsEnquete[number][progresso.index].texto; // Pergunta atual
   if(!inLoopQuestion[number]){ // Se a pergunta atual não está em loop para o usuário
     if(message !== "Pergunta pulada (não foi ativada pela condição)"){
       if(!interactive){
@@ -84,10 +88,10 @@ function processarRespostaEnquete(number: string, message: string, wamid: string
       }
     }
     
-    if (progresso.index < questions.length - 1) {
+    if (progresso.index < questionsEnquete[number].length - 1) {
         console.log(`Processando resposta para a pergunta "${perguntaAtual}"...`);
         progresso.index++;
-        const proximaPergunta = questions[progresso.index];
+        const proximaPergunta = questionsEnquete[number][progresso.index];
         processarPergunta(number, wamid, proximaPergunta);
     } else {
         
@@ -151,7 +155,7 @@ function processarPergunta(number: string, wamid: string, question: Question) {
       break;
     case 3:
       // Tipo 3: Pergunta condicional
-      const perguntaAnterior = questions.find(q => q.id === question.pergunta_anterior); // A pergunta que, quando respondida com a resposta_condicional, ativa esta pergunta
+      const perguntaAnterior = questionsEnquete[number].find(q => q.id === question.pergunta_anterior); // A pergunta que, quando respondida com a resposta_condicional, ativa esta pergunta
       const respostaCondicional = question.resposta_condicional; // Resposta necessária para ativar esta pergunta
       console.log(`Pergunta anterior: ${perguntaAnterior?.texto}, resposta condicional: ${respostaCondicional}`);
       //console.log(`Enquete progresso: ${JSON.stringify(enqueteProgresso[number])}`);
@@ -250,7 +254,8 @@ async function compute(nlp: any, msg: string) {
  * @param {string} number - Número do usuário.
  */
 function resetarProgressoUsuario(number: string) {
-  enqueteProgresso[number] = { index: 0, respostas: [] };
+  delete enqueteProgresso[number];
+  delete questionsEnquete[number];
   inLoopQuestion[number] = false;
   respostasLoop[number] = "";
   needLocation[number] = false;
@@ -268,60 +273,121 @@ function resetarProgressoUsuario(number: string) {
  * @param {any} image - Dados de imagem enviados pelo usuário.
  */
 const chatBot = async (number: string, name: string, input: string, wamid: string, image?: any, interactive?: any, location?: any, timestamp? : any, type? : any) => {
-  if (!manager) {
-    manager = await train(manager); // Garante que o modelo é treinado apenas uma vez
-  }
+  
 
+  try {
+    await garantirTreinamentoEUsuarios();
+    console.log(`nome: ${name}, input: ${input}, wamid: ${wamid}, image: ${image}, interactive: ${interactive}, location: ${location}, timestamp: ${timestamp}, type: ${type}`);
+    
+    if(input === "###45"){ // Se foi inserido o código de resetar o chatbot
+      return resetarProgressoEnquete(number, wamid);
+    }
+
+    if (type === "location" && needLocation[number]) { // Se o usuário compartilhou a localização e precisa ser processada para continuar a coleta
+      return await processarLocalizacao(number, location, timestamp, wamid);
+    }
+    
+    if(enteringClientEmail[number]){
+      return await processarEntradaEmail(number, input, wamid);
+    }
+
+    if (enqueteProgresso[number]&&!needLocation[number]) { // Se o usuário já está respondendo a enquete
+      return await processarResposta(number, input, wamid, type, image, interactive);
+    } 
+
+    const answer = await compute(manager, input);
+    console.log("Intenção detectada:", answer.intent);
+    if (answer.intent === "usuario.duvida") { // O usuário tem alguma dúvida sobre o funcionamento do sistema
+      sendMessage(number, `${answer.answer}`, wamid);
+    } else if (answer.intent === "saudacoes.ola") { // Se o usuário está dando saudações
+              console.log("Intenção de saudação detectada.");
+              const activeUser = users.find(user => user.telefone === "+" + number);
+              if (!activeUser) {
+                sendMessage(number, "Número de telefone não encontrado no sistema. Por favor, cadastre-se primeiro.", wamid);
+                return;
+              } else {
+                sendMessage(number, "Por favor, informe o email do cliente que está respondendo as perguntas.", wamid);
+                enteringClientEmail[number] = true;
+              }
+    } else if (interactive && interactive.type === "button_reply" && interactive.button_reply.id === "formulario") {
+              // Se o usuário escolheu responder o formulário, agora ele deve escolher qual enquete deseja responder
+              const buttons = enquetes.map((enquete, index) => ({
+                id: enquetes[index],
+                title: enquetes[index]
+              }));
+      sendInteractiveButtons(number, wamid, "Seleciona qual enquete deseja responder:", ...buttons);
+    } else if (interactive && interactive.type === "button_reply" && enquetes.map(String).includes(interactive.button_reply.id)) {
+      console.log(`Usuário escolheu a enquete "${interactive.button_reply.id}". Iniciando...`);
+      iniciarEnquete(number, wamid, interactive.button_reply.id);
+    } else { // Ele não conseguiu entender a intenção do usuário, logo pergunta algo
+      sendMessage(number, `Desculpe, não entendi a mensagem: "${input}", sou treinado apenas para te auxiliar à preencher nosso formulário. Poderia reformular?`, wamid);
+    }
+
+    } catch (error) {
+      console.error("Erro ao processar mensagem no chatbot:", error);
+      sendMessage(number, "Ocorreu um erro ao processar sua mensagem. Tente novamente mais tarde.", wamid);
+    }
+};
+
+// Garante que o modelo está treinado e que os usuários/enquetes estão carregados
+const garantirTreinamentoEUsuarios = async () => {
+  if (!manager) {
+    manager = await train(manager);
+  }
   if (users.length === 0) {
     users.push(...await getUsers());
     console.log('Usuários recuperados:', users);
   }
-
   if (enquetes.length === 0) {
     enquetes.push(...await getDistinctEnquetes());
   }
+};
 
-  try {
-      console.log(`nome: ${name}, input: ${input}, wamid: ${wamid}, image: ${image}, interactive: ${interactive}, location: ${location}, timestamp: ${timestamp}, type: ${type}`);
-    if(input === "###45"){
-      resetarProgressoUsuario(number);
-      sendMessage(number, "Progresso da enquete resetado. Por favor, inicie novamente.", wamid);
-      return;
-    } else {
-        // Se a mensagem contém uma localização e o usuário precisa compartilhar a localização
-        if (type === "location" && needLocation[number] === true) {
-          const { latitude, longitude } = location;
-          console.log(`Localização recebida: Latitude ${latitude}, Longitude ${longitude}`);
+// Reseta o progresso da enquete para um usuário
+const resetarProgressoEnquete = (number: string, wamid: string) => {
+  resetarProgressoUsuario(number);
+  sendMessage(number, "Progresso da enquete resetado. Por favor, inicie novamente.", wamid);
+};
 
-          // Aqui você pode chamar a função para criar o formulário com a localização
-          const date = new Date(timestamp * 1000).toISOString().replace('T', ' ').split('.')[0];
-          //const date = new Date().toISOString().split("T")[0]; // Data atual
-          const idPesquisador = users.find(user => user.telefone === "+" + number)?.id;
+// Processa a localização compartilhada pelo usuário
+const processarLocalizacao = async (number: string, location: any, timestamp: number, wamid: string) => {
+  if(!location){
+    return sendMessage(number, "Localização não recebida. Por favor, compartilhe sua localização para continuar.", wamid);
+  }
 
-          if (idPesquisador && client[number]) {
-            const formId = await setForm(idPesquisador, client[number]!!.id, date, `${latitude},${longitude}`);
-            if (formId) {
-              sendMessage(number, "Localização recebida e formulário criado com sucesso!", wamid);
-              for(const resposta of enqueteProgresso[number].respostas){
-                const pergunta = questions.find(q => q.texto === resposta.pergunta);
-                if(pergunta){
-                  await setAnswers(formId, pergunta.id, resposta.resposta);
-                  console.log(`Resposta salva: ${resposta.resposta}, para a pergunta: ${pergunta.texto} no formulário ${formId}`);
-                }
-                resetarProgressoUsuario(number);
-                return;
-              }
+  const { latitude, longitude } = location;
+  console.log(`Localização recebida: Latitude ${latitude}, Longitude ${longitude}`);
 
-            } else {
-              sendMessage(number, "Ocorreu um erro ao criar o formulário. Tente novamente.", wamid);
-            }
-          } else {
-            sendMessage(number, "Usuário não encontrado. Não foi possível criar o formulário.", wamid);
-          }
-          return;
-        }
-        if(enteringClientEmail[number]){
-          const email = input.trim();
+  const date = new Date(timestamp * 1000).toISOString().replace('T', ' ').split('.')[0];
+  const idPesquisador = users.find(user => user.telefone === "+" + number)?.id;
+
+  if (!idPesquisador || !client[number]) {
+    return sendMessage(number, "Usuário não encontrado. Não foi possível criar o formulário.", wamid);
+  }
+
+  const formId = await setForm(idPesquisador, client[number]!!.id, date, `${latitude},${longitude}`);
+  if (formId) {
+    sendMessage(number, "Localização recebida e formulário criado com sucesso!", wamid);
+    await salvarRespostas(formId, number);
+  } else {
+    sendMessage(number, "Ocorreu um erro ao criar o formulário. Tente novamente.", wamid);
+  }
+};
+
+// Salva respostas no formulário e reseta o progresso
+const salvarRespostas = async (formId: number, number: string) => {
+  for (const resposta of enqueteProgresso[number].respostas) {
+    const pergunta = questionsEnquete[number].find(q => q.texto === resposta.pergunta);
+    if (pergunta) {
+      await setAnswers(formId, pergunta.id, resposta.resposta);
+      console.log(`Resposta salva: ${resposta.resposta}, para a pergunta: ${pergunta.texto} no formulário ${formId}`);
+    }
+  }
+  resetarProgressoUsuario(number);
+};
+
+const processarEntradaEmail = (number : string, input : string, wamid : string) =>{
+  const email = input.trim();
           const cliente = users.find(user => user.email === email);
           if (cliente) {
             client[number] = cliente;
@@ -333,61 +399,18 @@ const chatBot = async (number: string, name: string, input: string, wamid: strin
           } else {
             sendMessage(number, "Email não encontrado no sistema. Por favor, tente novamente.", wamid);
           }
-        } else {
-        // Se não há imagem na mensagem recebida
-        if (!needLocation[number]) { // Se o usuário ainda não chegou na etapa de compartilhar a localização
-          if (enqueteProgresso[number]) { // Se o usuário já está respondendo a enquete
-            console.log(`Usuário está em progresso de enquete. Na pergunta "${enqueteProgresso[number].index}"`);
-            if(type === "image" && image){
-              const imageBase64 = await convertImageToBase64(image);
-              console.log(`Imagem recebida: ${imageBase64}`);
-              sendMessage(number, "Imagem recebida com sucesso!", wamid);
-              processarRespostaEnquete(number, imageBase64, wamid, interactive);
-            } else {
-              processarRespostaEnquete(number, input, wamid, interactive);
-            }
-          } else {
-            const answer = await compute(manager, input);
-            console.log("Intenção detectada:", answer.intent);
+}
 
-            if (answer.intent === "usuario.duvida") { // O usuário tem alguma dúvida sobre o funcionamento do sistema
-              sendMessage(number, `${answer.answer}`, wamid);
-            } else if (answer.intent === "saudacoes.ola") { // Se o usuário está dando saudações
-              console.log("Intenção de saudação detectada.");
-              const activeUser = users.find(user => user.telefone === "+" + number);
-              if (!activeUser) {
-                sendMessage(number, "Número de telefone não encontrado no sistema. Por favor, cadastre-se primeiro.", wamid);
-                return;
-              } else {
-                sendMessage(number, "Por favor, informe o email do cliente que está respondendo as perguntas.", wamid);
-                enteringClientEmail[number] = true;
-              }
-            } else if (interactive && interactive.type === "button_reply" && interactive.button_reply.id === "formulario") {
-              // Se o usuário escolheu responder o formulário, agora ele deve escolher qual enquete deseja responder
-              const buttons = enquetes.map((enquete, index) => ({
-                id: enquetes[index],
-                title: enquetes[index]
-              }));
-              sendInteractiveButtons(number, wamid, "Seleciona qual enquete deseja responder:", ...buttons);
-            } else if (interactive && interactive.type === "button_reply" && enquetes.map(String).includes(interactive.button_reply.id)) {
-              console.log(`Usuário escolheu a enquete "${interactive.button_reply.id}". Iniciando...`);
-              iniciarEnquete(number, wamid, interactive.button_reply.id);
-            } else { // Ele não conseguiu entender a intenção do usuário, logo pergunta algo
-              sendMessage(number, `Desculpe, não entendi a mensagem: "${input}", sou treinado apenas para te auxiliar à preencher nosso formulário. Poderia reformular?`, wamid);
-            }
-          }
-        } else {
-          sendMessage(number, "Aguardo sua localização para continuar.", wamid);
-        }
+const processarResposta = async (number: string, input: string, wamid: string, type : string, image : any, interactive : any) => {
+  console.log(`Usuário está em progresso de enquete. Na pergunta "${enqueteProgresso[number].index}"`);
+      if(type === "image" && image){
+        const imageBase64 = await convertImageToBase64(image);
+        console.log(`Imagem recebida: ${imageBase64}`);
+        sendMessage(number, "Imagem recebida com sucesso!", wamid);
+        processarRespostaEnquete(number, imageBase64, wamid, interactive);
+      } else {
+        processarRespostaEnquete(number, input, wamid, interactive);
       }
-    }
-    } catch (error) {
-      console.error("Erro ao processar mensagem no chatbot:", error);
-      sendMessage(number, "Ocorreu um erro ao processar sua mensagem. Tente novamente mais tarde.", wamid);
-    }
-};
-
-
-
+}
 
 export default chatBot;

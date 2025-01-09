@@ -41,7 +41,7 @@ try:
     );
     ''')
 
-    # Nova tabela Formulario
+    # Nova tabela coletas
     cursor.execute('''
     CREATE TABLE IF NOT EXISTS Coletas (
         id SERIAL PRIMARY KEY,
@@ -62,7 +62,7 @@ try:
         id_form INT NOT NULL,                   -- Referência ao formulário
         resposta TEXT,
         FOREIGN KEY (id_pergunta) REFERENCES Perguntas(id),
-        FOREIGN KEY (id_form) REFERENCES Formulario(id)
+        FOREIGN KEY (id_form) REFERENCES Coletas(id)
     );
     ''')
 
