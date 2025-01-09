@@ -18,6 +18,7 @@ import { send } from "process";
 import { log } from "console";
 import { setAnswers } from "../setAnwsers";
 import { setForm } from "../setAnwsers";
+import { convertImageToBase64 } from "./functions";
 
 const normalizer = new Normalizer(); // Instância do normalizador de texto
 let manager: any; // Gerenciador NLP treinado
@@ -303,6 +304,7 @@ const chatBot = async (number: string, name: string, input: string, wamid: strin
               await setAnswers(formId, pergunta.id, resposta.resposta);
               console.log(`Resposta salva: ${resposta.resposta}, para a pergunta: ${pergunta.texto} no formulário ${formId}`);
             }
+            resetarProgressoUsuario(number);
           }
 
         } else {
@@ -331,7 +333,14 @@ const chatBot = async (number: string, name: string, input: string, wamid: strin
     if (!needLocation[number]) { // Se o usuário ainda não chegou na etapa de compartilhar a localização
       if (enqueteProgresso[number]) { // Se o usuário já está respondendo a enquete
         console.log(`Usuário está em progresso de enquete. Na pergunta "${enqueteProgresso[number].index}"`);
-        processarRespostaEnquete(number, input, wamid, interactive);
+        if(type === "image" && image){
+          const imageBase64 = await convertImageToBase64(image);
+          console.log(`Imagem recebida: ${imageBase64}`);
+          sendMessage(number, "Imagem recebida com sucesso!", wamid);
+          processarRespostaEnquete(number, imageBase64, wamid, interactive);
+        } else {
+          processarRespostaEnquete(number, input, wamid, interactive);
+        }
       } else {
         const answer = await compute(manager, input);
         console.log("Intenção detectada:", answer.intent);
