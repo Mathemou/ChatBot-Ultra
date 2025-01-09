@@ -43,7 +43,7 @@ try:
 
     # Nova tabela Formulario
     cursor.execute('''
-    CREATE TABLE IF NOT EXISTS Formulario (
+    CREATE TABLE IF NOT EXISTS Coletas (
         id SERIAL PRIMARY KEY,
         id_pesquisador INT NOT NULL,
         id_cliente INT NOT NULL,

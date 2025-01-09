@@ -20,7 +20,7 @@ export async function setForm(
     loc: string
   ): Promise<number | null> {
     const query = `
-      INSERT INTO Formulario (id_pesquisador, id_cliente, data, loc)
+      INSERT INTO Coletas (id_pesquisador, id_cliente, data, loc)
       VALUES ($1, $2, $3, $4)
       RETURNING id;
     `;
