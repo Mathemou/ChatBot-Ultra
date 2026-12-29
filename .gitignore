@@ -1,5 +1,14 @@
-/node_modules
-/build
+node_modules/
+build/
 
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Files received from users
+uploads/
+
+.DS_Store
 testdotenv.py
 test-bd.py

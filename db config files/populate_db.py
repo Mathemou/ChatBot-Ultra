@@ -15,12 +15,10 @@ def connect_to_db():
 
 def populate_usuarios(cursor):
     usuarios = [
-        ('+5527995133516', 'matheussantosmoura2000@gmail.com', 'Matheus Santos de Moura'),
-        ('+5527999259194', 'ojoaovinicius@gmail.com', 'João Vinícius Frugêncio de Souza'),
-        ('+5527998332847', 'amanda.santos@gmail.com', 'Amanda Santos (Teste)'),
-        ('+5527999111234', 'pedro.almeida@gmail.com', 'Pedro Almeida (Teste)'),
-        ('+5527999447890', 'lucas.freitas@gmail.com', 'Lucas Freitas (Teste)'),
-        ('+5527999884567', 'juliana.rocha@gmail.com', 'Juliana Rocha (Teste)')
+        # Dados fictícios. Para testar no WhatsApp, use o seu número e o seu e-mail.
+        ('+5500900000001', 'tester1@example.com', 'Tester One'),
+        ('+5500900000002', 'tester2@example.com', 'Tester Two'),
+        ('+5500900000003', 'tester3@example.com', 'Tester Three')
     ]
 
     for telefone, email, nome in usuarios:

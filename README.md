@@ -16,7 +16,7 @@ A WhatsApp chatbot that runs surveys inside the chat and stores the answers in P
 
 **Run it**
 
-1. Create a `.env` file with `WA_TOKEN`, `WAID`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` and `DB_PORT`. Never commit this file.
+1. Copy `.env.example` to `.env` and fill in the WhatsApp and database values. Never commit `.env`.
 2. `npm install`, then `npm run dev`. The server listens on port 3333 by default.
 3. Point the WhatsApp webhook to `/hook`.
 
